@@ -6,6 +6,7 @@ Go service built with Bazel. Run all commands from this project directory.
 
 - Go 1.25.5 or a compatible newer version for Go module commands.
 - Bazel 9.x. The project declares rules_go and Gazelle in MODULE.bazel.
+- Node.js and npm for the auto-reloading development server.
 
 ## Local Setup
 
@@ -21,14 +22,15 @@ Go service built with Bazel. Run all commands from this project directory.
    go mod download
    ```
 
-3. Build and start the service:
+3. Start the development server:
 
    ```sh
-   bazel run //:app
+   make start
    ```
 
 The service listens at http://localhost:8080. Stop it with Ctrl+C.
-`bazel run` builds the target before starting it; a separate build is optional.
+`make start` uses nodemon via `npx` and restarts the server when Go files change.
+The first run may download nodemon from the npm registry.
 
 ## How the Application Works
 
@@ -84,18 +86,18 @@ inside request handlers.
 The implementation is still a starting point, not production-ready:
 
 - `CreateUser` errors are discarded by both the service and controller. The
-   service always returns `nil`, and the handler responds as though the request
-   succeeded. Propagate errors and return an appropriate HTTP status.
+  service always returns `nil`, and the handler responds as though the request
+  succeeded. Propagate errors and return an appropriate HTTP status.
 - `NewStorage` is currently unused by the request path, so there are two
-   different ways to create a user repository. Wire one shared storage instance
-   through the application.
+  different ways to create a user repository. Wire one shared storage instance
+  through the application.
 - `UserRepoImpl.CreateUser` does not persist data yet. Add request/domain data
-   and a real database operation before treating this as user registration.
+  and a real database operation before treating this as user registration.
 - `config.Load` and `GetString` panic on errors or missing values. Validate
-   configuration during startup and return errors so startup failures are clear.
+  configuration during startup and return errors so startup failures are clear.
 - Add tests around service behavior and controller HTTP responses. The service
-   interface makes it straightforward to inject a small fake repository in
-   tests.
+  interface makes it straightforward to inject a small fake repository in
+  tests.
 
 So, the architecture is a reasonable foundation, and the explicit DI approach
 fits this project. The main improvements are to make the existing wiring
@@ -110,18 +112,17 @@ Build without starting the service:
 bazel build //:app
 ```
 
-After ordinary Go code edits, stop the running service and restart it:
+Start the development server with automatic reload on Go code edits:
 
 ```sh
-bazel run //:app
+make start
 ```
 
 After adding, moving, or deleting Go files, creating local packages, or changing
-imports, regenerate build rules before running:
+imports, regenerate the Bazel build rules before the next Bazel build:
 
 ```sh
-bazel run //:gazelle &&
-bazel run //:app
+bazel run //:gazelle
 ```
 
 ## Add or Update a Dependency
@@ -143,7 +144,7 @@ bazel run //:app
    go mod tidy &&
    bazel mod tidy &&
    bazel run //:gazelle &&
-   bazel run //:app
+   make start
    ```
 
 `go mod tidy` updates go.mod and go.sum. `bazel mod tidy` synchronizes the
