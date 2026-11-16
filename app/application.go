@@ -14,39 +14,45 @@ import (
 
 type Application struct {
 	Config Config
-	Store repo.Storage
+	Store  repo.Storage
 }
 
 type Config struct {
-	Address string
+	Address   string
+	JWTSecret []byte
 }
 
-func NewConfig() *Config {
-	port:= config.GetString("PORT")
+func NewConfig() (*Config, error) {
+	secret, err := config.GetJWTSecret()
+	if err != nil {
+		return nil, err
+	}
+	port := config.GetString("PORT")
 
 	return &Config{
-		Address: port,
-	}
+		Address:   port,
+		JWTSecret: secret,
+	}, nil
 }
 
 func NewApplication(cfg Config) *Application {
-	return &Application{Config: cfg,Store: *repo.NewStorage()}
+	return &Application{Config: cfg, Store: *repo.NewStorage()}
 }
 
 func (app *Application) Run() error {
 
 	db, _ := db.CreateDB()
 	ur := repo.NewUserRepo(db)
-	us:=services.NewUserService(ur)
+	us := services.NewUserService(ur, app.Config.JWTSecret)
 	uc := controller.NewUserController(us)
-	_ur:=router.NewUserRouter(uc)
+	_ur := router.NewUserRouter(uc, app.Config.JWTSecret, "http://localhost:5005")
 
 	server := http.Server{
-		Addr: app.Config.Address,
-		Handler: router.SetupRouter(_ur),
-		ReadTimeout: 5 * time.Second,
+		Addr:         app.Config.Address,
+		Handler:      router.SetupRouter(_ur),
+		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 5 * time.Second,
-		IdleTimeout: 5 * time.Second,
+		IdleTimeout:  5 * time.Second,
 	}
 	fmt.Println("Starting server on", app.Config.Address)
 	return server.ListenAndServe()

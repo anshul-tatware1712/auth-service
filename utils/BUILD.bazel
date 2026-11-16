@@ -1,4 +1,4 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "utils",
@@ -10,6 +10,14 @@ go_library(
     visibility = ["//visibility:public"],
     deps = [
         "@com_github_go_playground_validator_v10//:validator",
+        "@com_github_golang_jwt_jwt_v5//:jwt",
         "@org_golang_x_crypto//bcrypt",
     ],
+)
+
+go_test(
+    name = "utils_test",
+    srcs = ["auth-utils_test.go"],
+    embed = [":utils"],
+    deps = ["@com_github_golang_jwt_jwt_v5//:jwt"],
 )

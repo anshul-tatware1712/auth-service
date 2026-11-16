@@ -6,7 +6,7 @@ go_library(
     importpath = "auth-service/controller",
     visibility = ["//visibility:public"],
     deps = [
-        "//dto",
+        "//middleware",
         "//services",
         "//utils",
     ],

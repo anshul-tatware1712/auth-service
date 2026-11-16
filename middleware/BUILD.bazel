@@ -1,8 +1,26 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "middleware",
-    srcs = ["logger.go"],
+    srcs = [
+                "auth.go",
+        "error.go",
+        "logger.go",
+        "proxy.go",
+        "rate-limiter.go",
+        "validator.go",
+    ],
     importpath = "auth-service/middleware",
     visibility = ["//visibility:public"],
+    deps = [
+        "//dto",
+        "//utils",
+    ],
+)
+
+go_test(
+    name = "middleware_test",
+    srcs = ["proxy_test.go"],
+    embed = [":middleware"],
+    deps = ["//utils"],
 )

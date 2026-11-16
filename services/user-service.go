@@ -3,24 +3,22 @@ package services
 import (
 	"auth-service/db/models"
 	db "auth-service/db/repository"
-	"fmt"
-
-	"github.com/golang-jwt/jwt/v5"
-
 	"auth-service/utils"
+	"fmt"
 )
 
 type UserService interface {
 	CreateUser(email, password string) *models.User
-	LoginUser( email, password string) (string, error)
+	LoginUser(email, password string) (string, error)
 }
-type UserService1 struct{
+type UserService1 struct {
 	UserRepository db.UserRepository
-}
-func NewUserService(_userRepo db.UserRepository) UserService {
-	return &UserService1{UserRepository: _userRepo}
+	JWTSecret      []byte
 }
 
+func NewUserService(_userRepo db.UserRepository, jwtSecret []byte) UserService {
+	return &UserService1{UserRepository: _userRepo, JWTSecret: jwtSecret}
+}
 
 func (s *UserService1) CreateUser(email string, password string) *models.User {
 	hashed, _ := utils.HashPassword(password)
@@ -36,12 +34,10 @@ func (s *UserService1) LoginUser(email string, password string) (string, error) 
 	if !utils.CheckPassword(u.Password, password) {
 		return "", fmt.Errorf("Wrong password")
 	}
-	
-	payload := jwt.MapClaims{"user": u.Id}
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, payload)
-	tokenString, _ := token.SignedString([]byte("secret"))
 
+	tokenString, err := utils.SignAccessToken(u.Id, s.JWTSecret)
+	if err != nil {
+		return "", err
+	}
 	return tokenString, nil
 }
-
-

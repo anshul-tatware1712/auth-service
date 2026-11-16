@@ -12,7 +12,10 @@ type Router interface {
 
 func SetupRouter(router Router) *chi.Mux {
 	chirouter := chi.NewRouter()
+	chirouter.Use(middleware.RecoverPanics)
 	chirouter.Use(middleware.RequestLogger)
+	chirouter.Use(middleware.RateLimiter)
+
 	router.Register(chirouter)
 	return chirouter
 }

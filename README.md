@@ -14,6 +14,7 @@ Go service built with Bazel. Run all commands from this project directory.
 
    ```dotenv
    PORT=:8080
+   JWT_SECRET=replace-with-at-least-32-random-bytes
    ```
 
 2. Download Go dependencies:
@@ -31,6 +32,8 @@ Go service built with Bazel. Run all commands from this project directory.
 The service listens at http://localhost:8080. Stop it with Ctrl+C.
 `make start` uses nodemon via `npx` and restarts the server when Go files change.
 The first run may download nodemon from the npm registry.
+`JWT_SECRET` must be at least 32 bytes and must be kept private. Access tokens
+expire after 15 minutes.
 
 ## How the Application Works
 

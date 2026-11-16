@@ -9,32 +9,24 @@ import (
 
 var Validator *validator.Validate
 
-func init(){
+func init() {
 	Validator = validator.New(validator.WithRequiredStructEnabled())
 }
 
-func WriteJsonResponse(w http.ResponseWriter,status int,data any) error{
-	w.Header().Set("Content-Type","application/json")
+func WriteJsonResponse(w http.ResponseWriter, status int, data any) error {
+	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	return json.NewEncoder(w).Encode(data)
 }
 
-func WriteJsonToSuccessResponse(w http.ResponseWriter,data any) error{
-	response:=map[string]any{
-		"error":"nil",
-		"message":"ok",
-		"status":http.StatusOK,
-		"data":data,
+func WriteJsonToSuccessResponse(w http.ResponseWriter, data any) error {
+	response := map[string]any{
+		"error":   "nil",
+		"message": "ok",
+		"status":  http.StatusOK,
+		"data":    data,
 	}
-	return WriteJsonResponse(w,http.StatusOK,response)
-}
-
-func WriteJsonToErrorResponse(w http.ResponseWriter,status int,err string) error{
-	response:=map[string]any{
-		"error":err,
-		"status":status,
-	}
-	return WriteJsonResponse(w,status,response)
+	return WriteJsonResponse(w, http.StatusOK, response)
 }
 
 func ReadJsonRequest(r *http.Request, v any) error {

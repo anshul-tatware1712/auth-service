@@ -1,19 +1,24 @@
 package main
 
 import (
-	"fmt"
+	"log"
 
 	"auth-service/app"
 	"auth-service/config"
 )
 
-
 func main() {
-	fmt.Println("Hello")
-	config.Load()
+	if err := config.Load(); err != nil {
+		log.Fatal(err)
+	}
 
-	cfg := app.NewConfig()
-	app := app.NewApplication(*cfg)
-	 
-	app.Run()
+	cfg, err := app.NewConfig()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	application := app.NewApplication(*cfg)
+	if err := application.Run(); err != nil {
+		log.Fatal(err)
+	}
 }

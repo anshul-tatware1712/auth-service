@@ -9,6 +9,5 @@ go_library(
         "//db/models",
         "//db/repository",
         "//utils",
-        "@com_github_golang_jwt_jwt_v5//:jwt",
     ],
 )
