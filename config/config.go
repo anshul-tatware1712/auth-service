@@ -23,6 +23,14 @@ func GetString(key string) string {
 	return value
 }
 
+func GetStringOrDefault(key string, defaultValue string) string {
+	value, ok := os.LookupEnv(key)
+	if !ok || value == "" {
+		return defaultValue
+	}
+	return value
+}
+
 func GetInt(key string) int {
 	value := GetString(key)
 	i, err := strconv.Atoi(value)

@@ -10,13 +10,15 @@ import (
 )
 
 type UserRouterConfig struct {
-	Users             *controller.UserController
-	Roles             *controller.RoleController
-	Permissions       *controller.PermissionController
-	OAuth             *controller.OAuthController
-	PermissionChecker middleware.PermissionChecker
-	JWTSecret         []byte
-	ProxyBaseURL      string
+	Users               *controller.UserController
+	Roles               *controller.RoleController
+	Permissions         *controller.PermissionController
+	OAuth               *controller.OAuthController
+	PermissionChecker   middleware.PermissionChecker
+	JWTSecret           []byte
+	ProxyBaseURL        string
+	HotelProxyBaseURL   string
+	BookingProxyBaseURL string
 }
 
 type UserRouter struct {
@@ -89,4 +91,14 @@ func (ur *UserRouter) Register(r chi.Router) {
 	proxyHandler := middleware.ErrorHandler(middleware.AuthenticationMiddleware(ur.JWTSecret, proxy))
 	r.Handle("/user", proxyHandler)
 	r.Handle("/user/*", proxyHandler)
+
+	hotelProxy := middleware.ProxyMiddleware(ur.HotelProxyBaseURL, "/hotel", nil)
+	hotelProxyHandler := middleware.ErrorHandler(middleware.AuthenticationMiddleware(ur.JWTSecret, hotelProxy))
+	r.Handle("/hotel", hotelProxyHandler)
+	r.Handle("/hotel/*", hotelProxyHandler)
+
+	bookingProxy := middleware.ProxyMiddleware(ur.BookingProxyBaseURL, "/booking", nil)
+	bookingProxyHandler := middleware.ErrorHandler(middleware.AuthenticationMiddleware(ur.JWTSecret, bookingProxy))
+	r.Handle("/booking", bookingProxyHandler)
+	r.Handle("/booking/*", bookingProxyHandler)
 }
