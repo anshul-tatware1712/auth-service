@@ -51,7 +51,7 @@ func (app *Application) Run() error {
 	}
 	storage := repo.NewStorage(database)
 
-	userService := services.NewUserService(storage.UserRepository, storage.RefreshTokenRepository, app.Config.JWTSecret, app.Config.AccessTokenTTL, app.Config.RefreshTokenTTL)
+	userService := services.NewUserService(storage.UserRepository, storage.RefreshTokenRepository, storage.RoleRepository, app.Config.JWTSecret, app.Config.AccessTokenTTL, app.Config.RefreshTokenTTL)
 	roleService := services.NewRoleService(storage.RoleRepository)
 	permissionService := services.NewPermissionService(storage.PermissionRepository)
 

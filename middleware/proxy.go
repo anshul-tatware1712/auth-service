@@ -46,6 +46,19 @@ func ProxyMiddleware(baseURL string, prefix string, next HandlerFunc) HandlerFun
 		if role, ok := AuthenticatedRole(r); ok {
 			proxyRequest.Header.Set("X-User-Role", role)
 		}
+
+		// strip the gateway prefix so the upstream service sees its own route paths
+		if prefix != "" {
+			trimmedPath := strings.TrimPrefix(r.URL.Path, prefix)
+			if trimmedPath == "" {
+				trimmedPath = "/"
+			}
+			proxyRequest.URL.Path = trimmedPath
+			if r.URL.RawPath != "" {
+				proxyRequest.URL.RawPath = strings.TrimPrefix(r.URL.RawPath, prefix)
+			}
+		}
+
 		proxy.ServeHTTP(w, proxyRequest)
 		return nil
 	}

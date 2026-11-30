@@ -35,13 +35,16 @@ type UserService interface {
 type UserService1 struct {
 	UserRepository         db.UserRepository
 	RefreshTokenRepository db.RefreshTokenRepository
+	RoleRepository         db.RoleRepository
 	JWTSecret              []byte
 	AccessTokenTTL         time.Duration
 	RefreshTokenTTL        time.Duration
 }
 
-func NewUserService(_userRepo db.UserRepository, _refreshTokenRepo db.RefreshTokenRepository, jwtSecret []byte, accessTokenTTL, refreshTokenTTL time.Duration) UserService {
-	return &UserService1{UserRepository: _userRepo, RefreshTokenRepository: _refreshTokenRepo, JWTSecret: jwtSecret, AccessTokenTTL: accessTokenTTL, RefreshTokenTTL: refreshTokenTTL}
+const defaultSignupRole = "user"
+
+func NewUserService(_userRepo db.UserRepository, _refreshTokenRepo db.RefreshTokenRepository, _roleRepo db.RoleRepository, jwtSecret []byte, accessTokenTTL, refreshTokenTTL time.Duration) UserService {
+	return &UserService1{UserRepository: _userRepo, RefreshTokenRepository: _refreshTokenRepo, RoleRepository: _roleRepo, JWTSecret: jwtSecret, AccessTokenTTL: accessTokenTTL, RefreshTokenTTL: refreshTokenTTL}
 }
 
 func (s *UserService1) CreateUser(name string, email string, password string) (dto.UserResponse, error) {
@@ -49,11 +52,24 @@ func (s *UserService1) CreateUser(name string, email string, password string) (d
 }
 
 func (s *UserService1) CreateUserRecord(request dto.CreateUserRequest) (dto.UserResponse, error) {
+	if _, err := s.UserRepository.GetUserByEmail(request.Email); err == nil {
+		return dto.UserResponse{}, middleware.NewBadRequest("Email already registered")
+	} else if !errors.Is(err, sql.ErrNoRows) {
+		return dto.UserResponse{}, err
+	}
+
 	hashed, err := utils.HashPassword(request.Password)
 	if err != nil {
 		return dto.UserResponse{}, err
 	}
-	id, err := s.UserRepository.CreateUserRecord(models.User{Name: request.Name, Email: request.Email, Password: hashed, RoleId: request.RoleID})
+	roleID := request.RoleID
+	if roleID == nil {
+		if defaultRole, roleErr := s.RoleRepository.GetRoleByName(defaultSignupRole); roleErr == nil {
+			id := defaultRole.Id
+			roleID = &id
+		}
+	}
+	id, err := s.UserRepository.CreateUserRecord(models.User{Name: request.Name, Email: request.Email, Password: hashed, RoleId: roleID})
 	if err != nil {
 		return dto.UserResponse{}, err
 	}
@@ -154,13 +170,13 @@ func (s *UserService1) HasRole(id int, name string) (bool, error) {
 func (s *UserService1) LoginUser(email string, password string) (dto.TokenResponse, error) {
 	u, err := s.UserRepository.GetUserByEmail(email)
 	if errors.Is(err, sql.ErrNoRows) {
-		return dto.TokenResponse{}, middleware.ErrInvalidCredentials
+		return dto.TokenResponse{}, middleware.NewBadRequest("Email not found")
 	}
 	if err != nil {
 		return dto.TokenResponse{}, err
 	}
 	if !utils.CheckPassword(u.Password, password) {
-		return dto.TokenResponse{}, middleware.ErrInvalidCredentials
+		return dto.TokenResponse{}, middleware.NewBadRequest("Invalid password")
 	}
 
 	role, err := s.UserRepository.GetUserRole(u.Id)
@@ -196,7 +212,12 @@ func (s *UserService1) createOAuthUser(email, name string) (models.User, error) 
 	if err != nil {
 		return models.User{}, err
 	}
-	id, err := s.UserRepository.CreateUserRecord(models.User{Name: name, Email: email, Password: hashed})
+	var roleID *int
+	if defaultRole, roleErr := s.RoleRepository.GetRoleByName(defaultSignupRole); roleErr == nil {
+		id := defaultRole.Id
+		roleID = &id
+	}
+	id, err := s.UserRepository.CreateUserRecord(models.User{Name: name, Email: email, Password: hashed, RoleId: roleID})
 	if err != nil {
 		return models.User{}, err
 	}
@@ -207,18 +228,18 @@ func (s *UserService1) RefreshToken(refreshToken string) (dto.TokenResponse, err
 	hash := utils.HashRefreshToken(refreshToken)
 	stored, err := s.RefreshTokenRepository.GetByHash(hash)
 	if errors.Is(err, sql.ErrNoRows) {
-		return dto.TokenResponse{}, middleware.ErrInvalidCredentials
+		return dto.TokenResponse{}, middleware.NewBadRequest("Invalid token")
 	}
 	if err != nil {
 		return dto.TokenResponse{}, err
 	}
 	if stored.RevokedAt != nil {
 		_ = s.RefreshTokenRepository.RevokeAllForUser(stored.UserId)
-		return dto.TokenResponse{}, middleware.ErrInvalidCredentials
+		return dto.TokenResponse{}, middleware.NewBadRequest("Token revoked")
 	}
 	expiresAt, err := time.Parse("2006-01-02 15:04:05", stored.ExpiresAt)
 	if err != nil || time.Now().After(expiresAt) {
-		return dto.TokenResponse{}, middleware.ErrInvalidCredentials
+		return dto.TokenResponse{}, middleware.NewBadRequest("Token expired")
 	}
 
 	role, err := s.UserRepository.GetUserRole(stored.UserId)

@@ -9,8 +9,6 @@ import (
 	"net/http"
 )
 
-var ErrInvalidCredentials = errors.New("invalid email or password")
-
 type HTTPError struct {
 	Status  int
 	Message string
@@ -27,6 +25,9 @@ func NewHTTPError(status int, message string) error {
 }
 func NewTooManyRequests(message string) error {
 	return &HTTPError{Status: http.StatusTooManyRequests, Message: message}
+}
+func NewBadRequest(message string) error {
+	return &HTTPError{Status: http.StatusBadRequest, Message: message}
 }
 
 func ErrorHandler(next HandlerFunc) http.HandlerFunc {
@@ -60,9 +61,6 @@ func writeError(w http.ResponseWriter, err error) {
 	} else if errors.Is(err, sql.ErrNoRows) {
 		status = http.StatusNotFound
 		message = "not found"
-	} else if errors.Is(err, ErrInvalidCredentials) {
-		status = http.StatusUnauthorized
-		message = err.Error()
 	} else {
 		log.Printf("Request failed: %v", err)
 	}
