@@ -61,20 +61,40 @@ func (app *Application) Run() error {
 	oauthController := controller.NewOAuthController(userService, config.GetGoogleOAuthConfig())
 
 	userRouter := router.NewUserRouter(router.UserRouterConfig{
-		Users:               userController,
-		Roles:               roleController,
-		Permissions:         permissionController,
-		OAuth:               oauthController,
-		PermissionChecker:   roleService,
+		Users:             userController,
+		PermissionChecker: roleService,
+		JWTSecret:         app.Config.JWTSecret,
+	})
+
+	authRouter := router.NewAuthRouter(router.AuthRouterConfig{
+		Users:     userController,
+		OAuth:     oauthController,
+		JWTSecret: app.Config.JWTSecret,
+	})
+
+	gatewayRouter := router.NewGatewayRouter(router.GatewayRouterConfig{
 		JWTSecret:           app.Config.JWTSecret,
 		ProxyBaseURL:        "http://localhost:5005",
 		HotelProxyBaseURL:   config.GetStringOrDefault("HOTEL_SERVICE_URL", "http://localhost:3000"),
 		BookingProxyBaseURL: config.GetStringOrDefault("BOOKING_SERVICE_URL", "http://localhost:5005"),
 	})
 
+	permissionRouter := router.NewPermissionRouter(router.PermissionRouterConfig{
+		Permissions:       permissionController,
+		PermissionChecker: roleService,
+		JWTSecret:         app.Config.JWTSecret,
+	})
+
+	roleRouter := router.NewRoleRouter(router.RoleRouterConfig{
+		Roles:             roleController,
+		Permissions:       permissionController,
+		PermissionChecker: roleService,
+		JWTSecret:         app.Config.JWTSecret,
+	})
+
 	server := http.Server{
 		Addr:         app.Config.Address,
-		Handler:      router.SetupRouter(userRouter),
+		Handler:      router.SetupRouter(userRouter, authRouter, gatewayRouter, permissionRouter, roleRouter),
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 5 * time.Second,
 		IdleTimeout:  5 * time.Second,
