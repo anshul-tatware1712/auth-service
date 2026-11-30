@@ -1,4 +1,4 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "dto",
@@ -10,4 +10,11 @@ go_library(
     ],
     importpath = "auth-service/dto",
     visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "dto_test",
+    srcs = ["dto_test.go"],
+    embed = [":dto"],
+    deps = ["@com_github_go_playground_validator_v10//:validator"],
 )

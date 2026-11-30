@@ -6,7 +6,9 @@ import (
 	"auth-service/dto"
 	"auth-service/middleware"
 	"auth-service/utils"
+	"crypto/rand"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"time"
 )
@@ -14,6 +16,7 @@ import (
 type UserService interface {
 	CreateUser(email, password string) (dto.UserResponse, error)
 	LoginUser(email, password string) (dto.TokenResponse, error)
+	LoginWithGoogle(email, name string) (dto.TokenResponse, error)
 	RefreshToken(refreshToken string) (dto.TokenResponse, error)
 	CreateUserRecord(request dto.CreateUserRequest) (dto.UserResponse, error)
 	GetUserByID(id int) (dto.UserResponse, error)
@@ -166,6 +169,38 @@ func (s *UserService1) LoginUser(email string, password string) (dto.TokenRespon
 	}
 
 	return s.issueTokens(u.Id, role.Name)
+}
+
+func (s *UserService1) LoginWithGoogle(email, name string) (dto.TokenResponse, error) {
+	u, err := s.UserRepository.GetUserByEmail(email)
+	if errors.Is(err, sql.ErrNoRows) {
+		u, err = s.createOAuthUser(email, name)
+	}
+	if err != nil {
+		return dto.TokenResponse{}, err
+	}
+
+	role, err := s.UserRepository.GetUserRole(u.Id)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return dto.TokenResponse{}, err
+	}
+	return s.issueTokens(u.Id, role.Name)
+}
+
+func (s *UserService1) createOAuthUser(email, name string) (models.User, error) {
+	randomPassword := make([]byte, 32)
+	if _, err := rand.Read(randomPassword); err != nil {
+		return models.User{}, err
+	}
+	hashed, err := utils.HashPassword(hex.EncodeToString(randomPassword))
+	if err != nil {
+		return models.User{}, err
+	}
+	id, err := s.UserRepository.CreateUserRecord(models.User{Name: name, Email: email, Password: hashed})
+	if err != nil {
+		return models.User{}, err
+	}
+	return s.UserRepository.GetUserById(int(id))
 }
 
 func (s *UserService1) RefreshToken(refreshToken string) (dto.TokenResponse, error) {

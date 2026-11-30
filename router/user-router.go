@@ -13,6 +13,7 @@ type UserRouterConfig struct {
 	Users             *controller.UserController
 	Roles             *controller.RoleController
 	Permissions       *controller.PermissionController
+	OAuth             *controller.OAuthController
 	PermissionChecker middleware.PermissionChecker
 	JWTSecret         []byte
 	ProxyBaseURL      string
@@ -50,6 +51,8 @@ func (ur *UserRouter) Register(r chi.Router) {
 	r.Post("/signup", ur.public(middleware.AuthRequestValidator(ur.Users.RegisterUser)))
 	r.Post("/login", ur.public(middleware.AuthRequestValidator(ur.Users.LoginUser)))
 	r.Post("/refresh-token", ur.public(middleware.RequestValidator[dto.RefreshRequest](ur.Users.RefreshToken)))
+	r.Get("/auth/google/login", ur.public(ur.OAuth.GoogleLogin))
+	r.Get("/auth/google/callback", ur.public(ur.OAuth.GoogleCallback))
 
 	r.Get("/users", ur.protected("user:read", ur.Users.ListUsers))
 	r.Post("/users", protectedRequest[dto.CreateUserRequest](ur, "user:write", ur.Users.CreateUser))

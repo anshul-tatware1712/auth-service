@@ -2,8 +2,15 @@ load("@rules_go//go:def.bzl", "go_library")
 
 go_library(
     name = "config",
-    srcs = ["config.go"],
+    srcs = [
+        "config.go",
+        "oauth.go",
+    ],
     importpath = "auth-service/config",
     visibility = ["//visibility:public"],
-    deps = ["@com_github_joho_godotenv//:godotenv"],
+    deps = [
+        "@com_github_joho_godotenv//:godotenv",
+        "@org_golang_x_oauth2//:oauth2",
+        "@org_golang_x_oauth2//google",
+    ],
 )

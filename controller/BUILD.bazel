@@ -4,6 +4,7 @@ go_library(
     name = "controller",
     srcs = [
         "helpers.go",
+        "oauth.go",
         "permission.go",
         "role.go",
         "user.go",
@@ -16,5 +17,6 @@ go_library(
         "//services",
         "//utils",
         "@com_github_go_chi_chi_v5//:chi",
+        "@org_golang_x_oauth2//:oauth2",
     ],
 )

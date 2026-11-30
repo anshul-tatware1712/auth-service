@@ -5,8 +5,8 @@ go_library(
     srcs = [
         "permission.go",
         "refresh-token.go",
-        "role-permission.go",
         "role.go",
+        "role-permission.go",
         "user.go",
     ],
     importpath = "auth-service/db/models",

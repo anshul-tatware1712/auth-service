@@ -58,11 +58,13 @@ func (app *Application) Run() error {
 	userController := controller.NewUserController(userService)
 	roleController := controller.NewRoleController(roleService)
 	permissionController := controller.NewPermissionController(permissionService)
+	oauthController := controller.NewOAuthController(userService, config.GetGoogleOAuthConfig())
 
 	userRouter := router.NewUserRouter(router.UserRouterConfig{
 		Users:             userController,
 		Roles:             roleController,
 		Permissions:       permissionController,
+		OAuth:             oauthController,
 		PermissionChecker: roleService,
 		JWTSecret:         app.Config.JWTSecret,
 		ProxyBaseURL:      "http://localhost:5005",

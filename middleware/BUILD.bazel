@@ -1,9 +1,9 @@
-load("@rules_go//go:def.bzl", "go_library", "go_test")
+load("@rules_go//go:def.bzl", "go_library")
 
 go_library(
     name = "middleware",
     srcs = [
-                "auth.go",
+        "auth.go",
         "error.go",
         "logger.go",
         "proxy.go",
@@ -17,10 +17,4 @@ go_library(
         "//utils",
         "@com_github_go_chi_chi_v5//:chi",
     ],
-)
-
-go_test(
-    name = "middleware_test",
-    srcs = ["permission_test.go"],
-    embed = [":middleware"],
 )

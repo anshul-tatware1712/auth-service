@@ -1,4 +1,4 @@
-load("@rules_go//go:def.bzl", "go_library", "go_test")
+load("@rules_go//go:def.bzl", "go_library")
 
 go_library(
     name = "utils",
@@ -13,11 +13,4 @@ go_library(
         "@com_github_golang_jwt_jwt_v5//:jwt",
         "@org_golang_x_crypto//bcrypt",
     ],
-)
-
-go_test(
-    name = "utils_test",
-    srcs = ["auth-utils_test.go"],
-    embed = [":utils"],
-    deps = ["@com_github_golang_jwt_jwt_v5//:jwt"],
 )

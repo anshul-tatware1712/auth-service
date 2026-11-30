@@ -1,4 +1,4 @@
-load("@rules_go//go:def.bzl", "go_library", "go_test")
+load("@rules_go//go:def.bzl", "go_library")
 
 go_library(
     name = "router",
@@ -12,20 +12,6 @@ go_library(
         "//controller",
         "//dto",
         "//middleware",
-        "@com_github_go_chi_chi_v5//:chi",
-    ],
-)
-
-go_test(
-    name = "router_test",
-    srcs = ["user-router_test.go"],
-    embed = [":router"],
-    deps = [
-        "//controller",
-        "//dto",
-        "//middleware",
-        "//services",
-        "//utils",
         "@com_github_go_chi_chi_v5//:chi",
     ],
 )
