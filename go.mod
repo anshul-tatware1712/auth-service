@@ -1,4 +1,4 @@
-module auth-service
+module AuthService
 
 go 1.26.0
 

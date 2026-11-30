@@ -10,7 +10,7 @@ go_library(
         "rate-limiter.go",
         "validator.go",
     ],
-    importpath = "auth-service/middleware",
+    importpath = "AuthService/middleware",
     visibility = ["//visibility:public"],
     deps = [
         "//dto",

@@ -6,7 +6,7 @@ go_library(
         "auth-utils.go",
         "json.go",
     ],
-    importpath = "auth-service/utils",
+    importpath = "AuthService/utils",
     visibility = ["//visibility:public"],
     deps = [
         "@com_github_go_playground_validator_v10//:validator",

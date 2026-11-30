@@ -9,7 +9,7 @@ go_library(
         "role.go",
         "user.go",
     ],
-    importpath = "auth-service/controller",
+    importpath = "AuthService/controller",
     visibility = ["//visibility:public"],
     deps = [
         "//dto",

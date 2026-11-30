@@ -1,8 +1,8 @@
 package controller
 
 import (
-	"auth-service/dto"
-	"auth-service/services"
+	"AuthService/dto"
+	"AuthService/services"
 	"net/http"
 )
 

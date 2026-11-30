@@ -1,10 +1,10 @@
 package controller
 
 import (
-	"auth-service/dto"
-	"auth-service/middleware"
-	"auth-service/services"
-	"auth-service/utils"
+	"AuthService/dto"
+	"AuthService/middleware"
+	"AuthService/services"
+	"AuthService/utils"
 	"net/http"
 )
 

@@ -6,7 +6,7 @@ go_library(
         "config.go",
         "oauth.go",
     ],
-    importpath = "auth-service/config",
+    importpath = "AuthService/config",
     visibility = ["//visibility:public"],
     deps = [
         "@com_github_joho_godotenv//:godotenv",

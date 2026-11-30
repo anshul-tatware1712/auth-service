@@ -9,6 +9,6 @@ go_library(
         "role-permission.go",
         "user.go",
     ],
-    importpath = "auth-service/db/models",
+    importpath = "AuthService/db/models",
     visibility = ["//visibility:public"],
 )

@@ -1,9 +1,9 @@
 package router
 
 import (
-	"auth-service/controller"
-	"auth-service/dto"
-	"auth-service/middleware"
+	"AuthService/controller"
+	"AuthService/dto"
+	"AuthService/middleware"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"

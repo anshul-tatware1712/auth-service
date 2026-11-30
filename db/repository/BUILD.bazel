@@ -9,7 +9,7 @@ go_library(
         "storage.go",
         "user.go",
     ],
-    importpath = "auth-service/db/repository",
+    importpath = "AuthService/db/repository",
     visibility = ["//visibility:public"],
     deps = ["//db/models"],
 )

@@ -6,7 +6,7 @@ go_library(
         "router.go",
         "user-router.go",
     ],
-    importpath = "auth-service/router",
+    importpath = "AuthService/router",
     visibility = ["//visibility:public"],
     deps = [
         "//controller",

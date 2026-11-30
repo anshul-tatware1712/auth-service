@@ -1,7 +1,7 @@
 package db
 
 import (
-	"auth-service/db/models"
+	"AuthService/db/models"
 	"database/sql"
 )
 

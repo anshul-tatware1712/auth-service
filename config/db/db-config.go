@@ -1,7 +1,7 @@
 package config
 
 import (
-	"auth-service/config"
+	"AuthService/config"
 	"database/sql"
 	"fmt"
 	"log"

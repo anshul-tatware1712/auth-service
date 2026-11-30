@@ -3,7 +3,7 @@ load("@rules_go//go:def.bzl", "go_library")
 go_library(
     name = "app",
     srcs = ["application.go"],
-    importpath = "auth-service/app",
+    importpath = "AuthService/app",
     visibility = ["//visibility:public"],
     deps = [
         "//config",

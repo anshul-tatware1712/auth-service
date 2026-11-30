@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
-	"auth-service/dto"
-	"auth-service/utils"
+	"AuthService/dto"
+	"AuthService/utils"
 )
 
 type requestContextKey[T any] struct{}

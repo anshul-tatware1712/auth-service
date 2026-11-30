@@ -7,7 +7,7 @@ go_library(
         "role-service.go",
         "user-service.go",
     ],
-    importpath = "auth-service/services",
+    importpath = "AuthService/services",
     visibility = ["//visibility:public"],
     deps = [
         "//db/models",

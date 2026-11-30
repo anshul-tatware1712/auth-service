@@ -3,8 +3,8 @@ package main
 import (
 	"log"
 
-	"auth-service/app"
-	"auth-service/config"
+	"AuthService/app"
+	"AuthService/config"
 )
 
 func main() {

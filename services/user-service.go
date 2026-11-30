@@ -1,11 +1,11 @@
 package services
 
 import (
-	"auth-service/db/models"
-	db "auth-service/db/repository"
-	"auth-service/dto"
-	"auth-service/middleware"
-	"auth-service/utils"
+	"AuthService/db/models"
+	db "AuthService/db/repository"
+	"AuthService/dto"
+	"AuthService/middleware"
+	"AuthService/utils"
 	"crypto/rand"
 	"database/sql"
 	"encoding/hex"

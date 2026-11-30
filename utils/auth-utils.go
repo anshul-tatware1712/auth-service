@@ -31,7 +31,7 @@ func SignAccessToken(userID int, role string, secret []byte, ttl time.Duration) 
 		UserID: userID,
 		Role:   role,
 		RegisteredClaims: jwt.RegisteredClaims{
-			Issuer:    "auth-service",
+			Issuer:    "AuthService",
 			IssuedAt:  jwt.NewNumericDate(now),
 			ExpiresAt: jwt.NewNumericDate(expiresAt),
 		},
@@ -57,7 +57,7 @@ func ParseAccessToken(tokenString string, secret []byte) (*AccessTokenClaims, er
 			return secret, nil
 		},
 		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),
-		jwt.WithIssuer("auth-service"),
+		jwt.WithIssuer("AuthService"),
 		jwt.WithExpirationRequired(),
 		jwt.WithIssuedAt(),
 	)

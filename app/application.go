@@ -1,12 +1,12 @@
 package app
 
 import (
-	"auth-service/config"
-	dbconfig "auth-service/config/db"
-	"auth-service/controller"
-	repo "auth-service/db/repository"
-	"auth-service/router"
-	"auth-service/services"
+	"AuthService/config"
+	dbconfig "AuthService/config/db"
+	"AuthService/controller"
+	repo "AuthService/db/repository"
+	"AuthService/router"
+	"AuthService/services"
 	"fmt"
 	"net/http"
 	"time"

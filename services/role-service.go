@@ -1,9 +1,9 @@
 package services
 
 import (
-	"auth-service/db/models"
-	db "auth-service/db/repository"
-	"auth-service/dto"
+	"AuthService/db/models"
+	db "AuthService/db/repository"
+	"AuthService/dto"
 )
 
 type RoleService interface {

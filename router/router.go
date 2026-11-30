@@ -1,7 +1,7 @@
 package router
 
 import (
-	"auth-service/middleware"
+	"AuthService/middleware"
 
 	"github.com/go-chi/chi/v5"
 )

@@ -1,8 +1,8 @@
 package controller
 
 import (
-	"auth-service/middleware"
-	"auth-service/utils"
+	"AuthService/middleware"
+	"AuthService/utils"
 	"errors"
 	"net/http"
 	"strconv"

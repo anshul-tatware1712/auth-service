@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"auth-service/utils"
+	"AuthService/utils"
 
 	"github.com/go-chi/chi/v5"
 )

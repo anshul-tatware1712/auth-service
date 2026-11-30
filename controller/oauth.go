@@ -1,9 +1,9 @@
 package controller
 
 import (
-	"auth-service/middleware"
-	"auth-service/services"
-	"auth-service/utils"
+	"AuthService/middleware"
+	"AuthService/services"
+	"AuthService/utils"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
