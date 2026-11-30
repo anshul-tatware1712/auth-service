@@ -2,6 +2,7 @@ package router
 
 import (
 	"AuthService/middleware"
+	"net/http"
 
 	"github.com/go-chi/chi/v5"
 )
@@ -28,9 +29,17 @@ func (gr *GatewayRouter) Register(r chi.Router) {
 	r.Handle("/user/*", proxyHandler)
 
 	hotelProxy := middleware.ProxyMiddleware(gr.HotelProxyBaseURL, "/hotel", nil)
-	hotelProxyHandler := middleware.ErrorHandler(middleware.AuthenticationMiddleware(gr.JWTSecret, hotelProxy))
-	r.Handle("/hotel", hotelProxyHandler)
-	r.Handle("/hotel/*", hotelProxyHandler)
+	publicHotelHandler := middleware.ErrorHandler(hotelProxy)
+	protectedHotelHandler := middleware.ErrorHandler(middleware.AuthenticationMiddleware(gr.JWTSecret, hotelProxy))
+	hotelHandler := func(w http.ResponseWriter, req *http.Request) {
+		if isPublicHotelRequest(req) {
+			publicHotelHandler(w, req)
+			return
+		}
+		protectedHotelHandler(w, req)
+	}
+	r.HandleFunc("/hotel", hotelHandler)
+	r.HandleFunc("/hotel/*", hotelHandler)
 
 	bookingProxy := middleware.ProxyMiddleware(gr.BookingProxyBaseURL, "/booking", nil)
 	bookingProxyHandler := middleware.ErrorHandler(middleware.AuthenticationMiddleware(gr.JWTSecret, bookingProxy))

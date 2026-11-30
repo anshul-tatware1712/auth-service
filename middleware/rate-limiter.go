@@ -25,13 +25,17 @@ func NewRateLimiter(maxTokens, refillRate float64) *TokenBucketLimiter {
 }
 
 type IPRateLimiter struct {
-	limiters map[string]*TokenBucketLimiter
-	mutex    sync.Mutex
+	limiters   map[string]*TokenBucketLimiter
+	maxTokens  float64
+	refillRate float64
+	mutex      sync.Mutex
 }
 
-func NewIPRateLimiter() *IPRateLimiter {
+func NewIPRateLimiter(maxTokens, refillRate float64) *IPRateLimiter {
 	return &IPRateLimiter{
-		limiters: make(map[string]*TokenBucketLimiter),
+		limiters:   make(map[string]*TokenBucketLimiter),
+		maxTokens:  maxTokens,
+		refillRate: refillRate,
 	}
 }
 
@@ -41,8 +45,7 @@ func (i *IPRateLimiter) GetLimiter(ip string) *TokenBucketLimiter {
 
 	limiter, exists := i.limiters[ip]
 	if !exists {
-		// Allow 10 requests per minute
-		limiter = NewRateLimiter(10, 0.05)
+		limiter = NewRateLimiter(i.maxTokens, i.refillRate)
 		i.limiters[ip] = limiter
 	}
 
@@ -73,9 +76,20 @@ func (r *TokenBucketLimiter) Allow() bool {
 	return false
 }
 
-var ipRateLimiter = NewIPRateLimiter()
+var (
+	generalLimiter = NewIPRateLimiter(120, 2)
+	authLimiter    = NewIPRateLimiter(10, 0.2)
+)
 
 func RateLimiter(next http.Handler) http.Handler {
+	return limitByIP(generalLimiter, next)
+}
+
+func AuthRateLimiter(next http.Handler) http.Handler {
+	return limitByIP(authLimiter, next)
+}
+
+func limitByIP(limiter *IPRateLimiter, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ip, _, err := net.SplitHostPort(r.RemoteAddr)
 		if err != nil {
@@ -83,7 +97,7 @@ func RateLimiter(next http.Handler) http.Handler {
 			return
 		}
 
-		if !ipRateLimiter.GetLimiter(ip).Allow() {
+		if !limiter.GetLimiter(ip).Allow() {
 			writeError(w, NewTooManyRequests("Please try later, Rate limit exceeded"))
 			return
 		}

@@ -27,9 +27,10 @@ func (ar *AuthRouter) public(handler middleware.HandlerFunc) middleware.HandlerF
 }
 
 func (ar *AuthRouter) Register(r chi.Router) {
-	r.Post("/signup", middleware.ErrorHandler(ar.public(middleware.RegisterRequestValidator(ar.Users.RegisterUser))))
-	r.Post("/login", middleware.ErrorHandler(ar.public(middleware.AuthRequestValidator(ar.Users.LoginUser))))
-	r.Post("/refresh-token", middleware.ErrorHandler(ar.public(middleware.RequestValidator[dto.RefreshRequest](ar.Users.RefreshToken))))
-	r.Get("/auth/google/login", middleware.ErrorHandler(ar.public(ar.OAuth.GoogleLogin)))
-	r.Get("/auth/google/callback", middleware.ErrorHandler(ar.public(ar.OAuth.GoogleCallback)))
+	limited := r.With(middleware.AuthRateLimiter)
+	limited.Post("/signup", middleware.ErrorHandler(ar.public(middleware.RegisterRequestValidator(ar.Users.RegisterUser))))
+	limited.Post("/login", middleware.ErrorHandler(ar.public(middleware.AuthRequestValidator(ar.Users.LoginUser))))
+	limited.Post("/refresh-token", middleware.ErrorHandler(ar.public(middleware.RequestValidator[dto.RefreshRequest](ar.Users.RefreshToken))))
+	limited.Get("/auth/google/login", middleware.ErrorHandler(ar.public(ar.OAuth.GoogleLogin)))
+	limited.Get("/auth/google/callback", middleware.ErrorHandler(ar.public(ar.OAuth.GoogleCallback)))
 }
