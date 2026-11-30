@@ -15,11 +15,11 @@ func NewRoleController(service services.RoleService) *RoleController {
 }
 
 func (rc *RoleController) CreateRole(w http.ResponseWriter, r *http.Request) error {
-	var request dto.CreateRoleRequest
-	if err := readRequest(r, &request); err != nil {
+	request, err := validatedRequest[dto.CreateRoleRequest](r)
+	if err != nil {
 		return err
 	}
-	role, err := rc.RoleService.CreateRole(request)
+	role, err := rc.RoleService.CreateRole(*request)
 	return respond(w, role, err)
 }
 
@@ -51,11 +51,11 @@ func (rc *RoleController) UpdateRole(w http.ResponseWriter, r *http.Request) err
 	if err != nil {
 		return err
 	}
-	var request dto.UpdateRoleRequest
-	if err := readRequest(r, &request); err != nil {
+	request, err := validatedRequest[dto.UpdateRoleRequest](r)
+	if err != nil {
 		return err
 	}
-	role, err := rc.RoleService.UpdateRole(id, request)
+	role, err := rc.RoleService.UpdateRole(id, *request)
 	return respond(w, role, err)
 }
 

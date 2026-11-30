@@ -1,10 +1,18 @@
 package db
 
+import "database/sql"
+
 //facilitates dependency injection for repos
 type Storage struct {
-	UserRepository UserRepository
+	UserRepository       UserRepository
+	RoleRepository       RoleRepository
+	PermissionRepository PermissionRepository
 }
 
-func NewStorage() *Storage {
-	return &Storage{UserRepository: &UserRepo1{}}
+func NewStorage(database *sql.DB) *Storage {
+	return &Storage{
+		UserRepository:       NewUserRepo(database),
+		RoleRepository:       NewRoleRepository(database),
+		PermissionRepository: NewPermissionRepository(database),
+	}
 }

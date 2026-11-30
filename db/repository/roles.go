@@ -12,6 +12,7 @@ type RoleRepository interface {
 	CreateRole(role models.Role) error
 	DeleteRole(id int) error
 	UpdateRole(role models.Role) error
+	HasPermission(roleName, permissionName string) (bool, error)
 }
 
 type RoleRepositoryImpl struct {
@@ -61,6 +62,15 @@ func (r *RoleRepositoryImpl) UpdateRole(role models.Role) error {
 func (r *RoleRepositoryImpl) DeleteRole(id int) error {
 	_, err := r.db.Exec("DELETE FROM roles WHERE id = ?", id)
 	return err
+}
+
+func (r *RoleRepositoryImpl) HasPermission(roleName, permissionName string) (bool, error) {
+	var exists bool
+	err := r.db.QueryRow(
+		"SELECT EXISTS (SELECT 1 FROM roles r JOIN role_permissions rp ON rp.role_id = r.id JOIN permissions p ON p.id = rp.permission_id WHERE r.name = ? AND p.name = ?)",
+		roleName, permissionName,
+	).Scan(&exists)
+	return exists, err
 }
 
 func scanRole(row rowScanner) (models.Role, error) {

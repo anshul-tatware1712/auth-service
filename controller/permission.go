@@ -15,11 +15,11 @@ func NewPermissionController(service services.PermissionService) *PermissionCont
 }
 
 func (pc *PermissionController) CreatePermission(w http.ResponseWriter, r *http.Request) error {
-	var request dto.CreatePermissionRequest
-	if err := readRequest(r, &request); err != nil {
+	request, err := validatedRequest[dto.CreatePermissionRequest](r)
+	if err != nil {
 		return err
 	}
-	permission, err := pc.PermissionService.CreatePermission(request)
+	permission, err := pc.PermissionService.CreatePermission(*request)
 	return respond(w, permission, err)
 }
 
@@ -51,11 +51,11 @@ func (pc *PermissionController) UpdatePermission(w http.ResponseWriter, r *http.
 	if err != nil {
 		return err
 	}
-	var request dto.UpdatePermissionRequest
-	if err := readRequest(r, &request); err != nil {
+	request, err := validatedRequest[dto.UpdatePermissionRequest](r)
+	if err != nil {
 		return err
 	}
-	permission, err := pc.PermissionService.UpdatePermission(id, request)
+	permission, err := pc.PermissionService.UpdatePermission(id, *request)
 	return respond(w, permission, err)
 }
 
@@ -81,8 +81,8 @@ func (pc *PermissionController) AssignPermissionToRole(w http.ResponseWriter, r 
 	if err != nil {
 		return err
 	}
-	var request dto.AssignPermissionRequest
-	if err := readRequest(r, &request); err != nil {
+	request, err := validatedRequest[dto.AssignPermissionRequest](r)
+	if err != nil {
 		return err
 	}
 	return respondEmpty(w, pc.PermissionService.AssignPermissionToRole(id, request.PermissionID))

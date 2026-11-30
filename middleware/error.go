@@ -1,12 +1,15 @@
 package middleware
 
 import (
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
 	"net/http"
 )
+
+var ErrInvalidCredentials = errors.New("invalid email or password")
 
 type HTTPError struct {
 	Status  int
@@ -54,6 +57,12 @@ func writeError(w http.ResponseWriter, err error) {
 	if errors.As(err, &httpErr) {
 		status = httpErr.Status
 		message = httpErr.Message
+	} else if errors.Is(err, sql.ErrNoRows) {
+		status = http.StatusNotFound
+		message = "not found"
+	} else if errors.Is(err, ErrInvalidCredentials) {
+		status = http.StatusUnauthorized
+		message = err.Error()
 	} else {
 		log.Printf("Request failed: %v", err)
 	}

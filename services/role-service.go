@@ -13,6 +13,7 @@ type RoleService interface {
 	ListRoles() ([]dto.RoleResponse, error)
 	UpdateRole(id int, request dto.UpdateRoleRequest) (dto.RoleResponse, error)
 	DeleteRole(id int) error
+	HasPermission(roleName, permissionName string) (bool, error)
 }
 
 type RoleServiceImpl struct {
@@ -67,6 +68,13 @@ func (s *RoleServiceImpl) DeleteRole(id int) error {
 		return err
 	}
 	return s.repository.DeleteRole(id)
+}
+
+func (s *RoleServiceImpl) HasPermission(roleName, permissionName string) (bool, error) {
+	if roleName == "" {
+		return false, nil
+	}
+	return s.repository.HasPermission(roleName, permissionName)
 }
 
 func roleResponse(role models.Role) dto.RoleResponse {

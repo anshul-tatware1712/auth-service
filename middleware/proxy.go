@@ -39,8 +39,12 @@ func ProxyMiddleware(baseURL string, prefix string, next HandlerFunc) HandlerFun
 		proxyRequest := r.Clone(r.Context())
 		proxyRequest.Header = r.Header.Clone()
 		proxyRequest.Header.Del("X-User-ID")
+		proxyRequest.Header.Del("X-User-Role")
 		if userID, ok := AuthenticatedUserID(r); ok {
 			proxyRequest.Header.Set("X-User-ID", strconv.Itoa(userID))
+		}
+		if role, ok := AuthenticatedRole(r); ok {
+			proxyRequest.Header.Set("X-User-Role", role)
 		}
 		proxy.ServeHTTP(w, proxyRequest)
 		return nil

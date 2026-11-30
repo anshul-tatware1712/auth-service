@@ -3,7 +3,6 @@ package controller
 import (
 	"auth-service/middleware"
 	"auth-service/utils"
-	"database/sql"
 	"errors"
 	"net/http"
 	"strconv"
@@ -28,20 +27,15 @@ func requestName(r *http.Request) (string, error) {
 	return name, nil
 }
 
-func readRequest(r *http.Request, request any) error {
-	if err := utils.ReadJsonRequest(r, request); err != nil {
-		return middleware.NewHTTPError(http.StatusBadRequest, "invalid request body")
+func validatedRequest[T any](r *http.Request) (*T, error) {
+	request, ok := middleware.ValidatedRequest[T](r)
+	if !ok {
+		return nil, errors.New("request validation middleware is missing")
 	}
-	if err := utils.Validator.Struct(request); err != nil {
-		return middleware.NewHTTPError(http.StatusBadRequest, err.Error())
-	}
-	return nil
+	return request, nil
 }
 
 func respond(w http.ResponseWriter, data any, err error) error {
-	if errors.Is(err, sql.ErrNoRows) {
-		return middleware.NewHTTPError(http.StatusNotFound, "not found")
-	}
 	if err != nil {
 		return err
 	}
@@ -49,9 +43,6 @@ func respond(w http.ResponseWriter, data any, err error) error {
 }
 
 func respondEmpty(w http.ResponseWriter, err error) error {
-	if errors.Is(err, sql.ErrNoRows) {
-		return middleware.NewHTTPError(http.StatusNotFound, "not found")
-	}
 	if err != nil {
 		return err
 	}

@@ -15,12 +15,12 @@ go_library(
     deps = [
         "//dto",
         "//utils",
+        "@com_github_go_chi_chi_v5//:chi",
     ],
 )
 
 go_test(
     name = "middleware_test",
-    srcs = ["proxy_test.go"],
+    srcs = ["permission_test.go"],
     embed = [":middleware"],
-    deps = ["//utils"],
 )

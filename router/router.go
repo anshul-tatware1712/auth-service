@@ -10,12 +10,14 @@ type Router interface {
 	Register(r chi.Router)
 }
 
-func SetupRouter(router Router) *chi.Mux {
+func SetupRouter(routers ...Router) *chi.Mux {
 	chirouter := chi.NewRouter()
 	chirouter.Use(middleware.RecoverPanics)
 	chirouter.Use(middleware.RequestLogger)
 	chirouter.Use(middleware.RateLimiter)
 
-	router.Register(chirouter)
+	for _, router := range routers {
+		router.Register(chirouter)
+	}
 	return chirouter
 }

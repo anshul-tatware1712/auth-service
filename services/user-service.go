@@ -4,12 +4,11 @@ import (
 	"auth-service/db/models"
 	db "auth-service/db/repository"
 	"auth-service/dto"
+	"auth-service/middleware"
 	"auth-service/utils"
 	"database/sql"
 	"errors"
 )
-
-var ErrInvalidCredentials = errors.New("invalid email or password")
 
 type UserService interface {
 	CreateUser(email, password string) (dto.UserResponse, error)
@@ -147,16 +146,21 @@ func (s *UserService1) HasRole(id int, name string) (bool, error) {
 func (s *UserService1) LoginUser(email string, password string) (string, error) {
 	u, err := s.UserRepository.GetUserByEmail(email)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", ErrInvalidCredentials
+		return "", middleware.ErrInvalidCredentials
 	}
 	if err != nil {
 		return "", err
 	}
 	if !utils.CheckPassword(u.Password, password) {
-		return "", ErrInvalidCredentials
+		return "", middleware.ErrInvalidCredentials
 	}
 
-	tokenString, err := utils.SignAccessToken(u.Id, s.JWTSecret)
+	role, err := s.UserRepository.GetUserRole(u.Id)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return "", err
+	}
+
+	tokenString, err := utils.SignAccessToken(u.Id, role.Name, s.JWTSecret)
 	if err != nil {
 		return "", err
 	}

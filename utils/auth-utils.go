@@ -8,14 +8,16 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
+// TODO: add refresh token issuance/rotation so access tokens can stay short-lived.
 const accessTokenLifetime = 15 * time.Minute
 
 type AccessTokenClaims struct {
-	UserID int `json:"user"`
+	UserID int    `json:"user"`
+	Role   string `json:"role"`
 	jwt.RegisteredClaims
 }
 
-func SignAccessToken(userID int, secret []byte) (string, error) {
+func SignAccessToken(userID int, role string, secret []byte) (string, error) {
 	if userID <= 0 {
 		return "", errors.New("invalid user ID")
 	}
@@ -26,6 +28,7 @@ func SignAccessToken(userID int, secret []byte) (string, error) {
 	now := time.Now()
 	claims := AccessTokenClaims{
 		UserID: userID,
+		Role:   role,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Issuer:    "auth-service",
 			IssuedAt:  jwt.NewNumericDate(now),

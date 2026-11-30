@@ -13,6 +13,7 @@ go_library(
         "//db/models",
         "//db/repository",
         "//dto",
+        "//middleware",
         "//utils",
     ],
 )

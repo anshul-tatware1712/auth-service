@@ -5,7 +5,6 @@ import (
 	"auth-service/middleware"
 	"auth-service/services"
 	"auth-service/utils"
-	"errors"
 	"net/http"
 )
 
@@ -29,9 +28,6 @@ func (uc *UserController) RegisterUser(w http.ResponseWriter, r *http.Request) e
 func (uc *UserController) LoginUser(w http.ResponseWriter, r *http.Request) error {
 	req := middleware.ValidatedAuthRequest(r)
 	accessToken, err := uc.UserService.LoginUser(req.Email, req.Password)
-	if errors.Is(err, services.ErrInvalidCredentials) {
-		return middleware.NewHTTPError(http.StatusUnauthorized, err.Error())
-	}
 	if err != nil {
 		return err
 	}
@@ -39,11 +35,11 @@ func (uc *UserController) LoginUser(w http.ResponseWriter, r *http.Request) erro
 }
 
 func (uc *UserController) CreateUser(w http.ResponseWriter, r *http.Request) error {
-	var request dto.CreateUserRequest
-	if err := readRequest(r, &request); err != nil {
+	request, err := validatedRequest[dto.CreateUserRequest](r)
+	if err != nil {
 		return err
 	}
-	user, err := uc.UserService.CreateUserRecord(request)
+	user, err := uc.UserService.CreateUserRecord(*request)
 	return respond(w, user, err)
 }
 
@@ -84,11 +80,11 @@ func (uc *UserController) UpdateUser(w http.ResponseWriter, r *http.Request) err
 	if err != nil {
 		return err
 	}
-	var request dto.UpdateUserRequest
-	if err := readRequest(r, &request); err != nil {
+	request, err := validatedRequest[dto.UpdateUserRequest](r)
+	if err != nil {
 		return err
 	}
-	user, err := uc.UserService.UpdateUser(id, request)
+	user, err := uc.UserService.UpdateUser(id, *request)
 	return respond(w, user, err)
 }
 
@@ -114,8 +110,8 @@ func (uc *UserController) AssignUserRole(w http.ResponseWriter, r *http.Request)
 	if err != nil {
 		return err
 	}
-	var request dto.AssignRoleRequest
-	if err := readRequest(r, &request); err != nil {
+	request, err := validatedRequest[dto.AssignRoleRequest](r)
+	if err != nil {
 		return err
 	}
 	return respondEmpty(w, uc.UserService.AssignUserRole(id, request.RoleID))

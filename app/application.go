@@ -2,7 +2,7 @@ package app
 
 import (
 	"auth-service/config"
-	db "auth-service/config/db"
+	dbconfig "auth-service/config/db"
 	"auth-service/controller"
 	repo "auth-service/db/repository"
 	"auth-service/router"
@@ -14,7 +14,6 @@ import (
 
 type Application struct {
 	Config Config
-	Store  repo.Storage
 }
 
 type Config struct {
@@ -36,20 +35,36 @@ func NewConfig() (*Config, error) {
 }
 
 func NewApplication(cfg Config) *Application {
-	return &Application{Config: cfg, Store: *repo.NewStorage()}
+	return &Application{Config: cfg}
 }
 
 func (app *Application) Run() error {
+	database, err := dbconfig.CreateDB()
+	if err != nil {
+		return err
+	}
+	storage := repo.NewStorage(database)
 
-	db, _ := db.CreateDB()
-	ur := repo.NewUserRepo(db)
-	us := services.NewUserService(ur, app.Config.JWTSecret)
-	uc := controller.NewUserController(us)
-	_ur := router.NewUserRouter(uc, app.Config.JWTSecret, "http://localhost:5005")
+	userService := services.NewUserService(storage.UserRepository, app.Config.JWTSecret)
+	roleService := services.NewRoleService(storage.RoleRepository)
+	permissionService := services.NewPermissionService(storage.PermissionRepository)
+
+	userController := controller.NewUserController(userService)
+	roleController := controller.NewRoleController(roleService)
+	permissionController := controller.NewPermissionController(permissionService)
+
+	userRouter := router.NewUserRouter(router.UserRouterConfig{
+		Users:            userController,
+		Roles:            roleController,
+		Permissions:      permissionController,
+		PermissionChecker: roleService,
+		JWTSecret:        app.Config.JWTSecret,
+		ProxyBaseURL:     "http://localhost:5005",
+	})
 
 	server := http.Server{
 		Addr:         app.Config.Address,
-		Handler:      router.SetupRouter(_ur),
+		Handler:      router.SetupRouter(userRouter),
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 5 * time.Second,
 		IdleTimeout:  5 * time.Second,
@@ -57,3 +72,4 @@ func (app *Application) Run() error {
 	fmt.Println("Starting server on", app.Config.Address)
 	return server.ListenAndServe()
 }
+
