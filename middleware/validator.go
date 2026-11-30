@@ -14,6 +14,10 @@ func AuthRequestValidator(next HandlerFunc) HandlerFunc {
 	return RequestValidator[dto.AuthRequest](next)
 }
 
+func RegisterRequestValidator(next HandlerFunc) HandlerFunc {
+	return RequestValidator[dto.RegisterRequest](next)
+}
+
 func RequestValidator[T any](next HandlerFunc) HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) error {
 		req := new(T)
@@ -30,6 +34,11 @@ func RequestValidator[T any](next HandlerFunc) HandlerFunc {
 
 func ValidatedAuthRequest(r *http.Request) *dto.AuthRequest {
 	req, _ := ValidatedRequest[dto.AuthRequest](r)
+	return req
+}
+
+func ValidatedRegisterRequest(r *http.Request) *dto.RegisterRequest {
+	req, _ := ValidatedRequest[dto.RegisterRequest](r)
 	return req
 }
 

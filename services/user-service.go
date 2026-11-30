@@ -14,7 +14,7 @@ import (
 )
 
 type UserService interface {
-	CreateUser(email, password string) (dto.UserResponse, error)
+	CreateUser(name, email, password string) (dto.UserResponse, error)
 	LoginUser(email, password string) (dto.TokenResponse, error)
 	LoginWithGoogle(email, name string) (dto.TokenResponse, error)
 	RefreshToken(refreshToken string) (dto.TokenResponse, error)
@@ -44,8 +44,8 @@ func NewUserService(_userRepo db.UserRepository, _refreshTokenRepo db.RefreshTok
 	return &UserService1{UserRepository: _userRepo, RefreshTokenRepository: _refreshTokenRepo, JWTSecret: jwtSecret, AccessTokenTTL: accessTokenTTL, RefreshTokenTTL: refreshTokenTTL}
 }
 
-func (s *UserService1) CreateUser(email string, password string) (dto.UserResponse, error) {
-	return s.CreateUserRecord(dto.CreateUserRequest{Email: email, Password: password})
+func (s *UserService1) CreateUser(name string, email string, password string) (dto.UserResponse, error) {
+	return s.CreateUserRecord(dto.CreateUserRequest{Name: name, Email: email, Password: password})
 }
 
 func (s *UserService1) CreateUserRecord(request dto.CreateUserRequest) (dto.UserResponse, error) {

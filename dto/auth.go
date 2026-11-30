@@ -5,6 +5,12 @@ type AuthRequest struct {
 	Password string `json:"password" validate:"required,min=6"`
 }
 
+type RegisterRequest struct {
+	Name     string `json:"name" validate:"required"`
+	Email    string `json:"email" validate:"required,email"`
+	Password string `json:"password" validate:"required,min=6"`
+}
+
 type RefreshRequest struct {
 	RefreshToken string `json:"refresh_token" validate:"required"`
 }

@@ -17,8 +17,8 @@ func NewUserController(us services.UserService) *UserController {
 }
 
 func (uc *UserController) RegisterUser(w http.ResponseWriter, r *http.Request) error {
-	req := middleware.ValidatedAuthRequest(r)
-	user, err := uc.UserService.CreateUser(req.Email, req.Password)
+	req := middleware.ValidatedRegisterRequest(r)
+	user, err := uc.UserService.CreateUser(req.Name, req.Email, req.Password)
 	if err != nil {
 		return err
 	}

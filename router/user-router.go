@@ -50,7 +50,7 @@ func protectedRequest[T any](ur *UserRouter, permission string, handler middlewa
 }
 
 func (ur *UserRouter) Register(r chi.Router) {
-	r.Post("/signup", ur.public(middleware.AuthRequestValidator(ur.Users.RegisterUser)))
+	r.Post("/signup", ur.public(middleware.RegisterRequestValidator(ur.Users.RegisterUser)))
 	r.Post("/login", ur.public(middleware.AuthRequestValidator(ur.Users.LoginUser)))
 	r.Post("/refresh-token", ur.public(middleware.RequestValidator[dto.RefreshRequest](ur.Users.RefreshToken)))
 	r.Get("/auth/google/login", ur.public(ur.OAuth.GoogleLogin))
