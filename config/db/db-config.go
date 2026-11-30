@@ -11,22 +11,22 @@ import (
 
 func CreateDB() (*sql.DB, error) {
 	cfg := mysql.NewConfig()
-    cfg.User = config.GetString("DBUSER")
-    cfg.Net = config.GetString("NET")
-    cfg.Addr = config.GetString("ADDR")
+	cfg.User = config.GetString("DBUSER")
+	cfg.Net = config.GetString("NET")
+	cfg.Addr = config.GetString("ADDR")
 	cfg.DBName = config.GetString("DBNAME")
 
 	var err error
-    var db *sql.DB
-    db, err = sql.Open("mysql", cfg.FormatDSN())
-    if err != nil {
-        log.Fatal(err)
-    }
+	var db *sql.DB
+	db, err = sql.Open("mysql", cfg.FormatDSN())
+	if err != nil {
+		log.Fatal(err)
+	}
 
-    pingErr := db.Ping()
-    if pingErr != nil {
-        log.Fatal(pingErr)
-    }
-    fmt.Println("Connected!")
-    return db, nil
+	pingErr := db.Ping()
+	if pingErr != nil {
+		log.Fatal(pingErr)
+	}
+	fmt.Println("Connected!")
+	return db, nil
 }

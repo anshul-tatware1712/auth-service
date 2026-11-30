@@ -8,11 +8,13 @@ import (
 	"auth-service/utils"
 	"database/sql"
 	"errors"
+	"time"
 )
 
 type UserService interface {
 	CreateUser(email, password string) (dto.UserResponse, error)
-	LoginUser(email, password string) (string, error)
+	LoginUser(email, password string) (dto.TokenResponse, error)
+	RefreshToken(refreshToken string) (dto.TokenResponse, error)
 	CreateUserRecord(request dto.CreateUserRequest) (dto.UserResponse, error)
 	GetUserByID(id int) (dto.UserResponse, error)
 	GetUserByName(name string) (dto.UserResponse, error)
@@ -28,12 +30,15 @@ type UserService interface {
 	HasRole(id int, name string) (bool, error)
 }
 type UserService1 struct {
-	UserRepository db.UserRepository
-	JWTSecret      []byte
+	UserRepository         db.UserRepository
+	RefreshTokenRepository db.RefreshTokenRepository
+	JWTSecret              []byte
+	AccessTokenTTL         time.Duration
+	RefreshTokenTTL        time.Duration
 }
 
-func NewUserService(_userRepo db.UserRepository, jwtSecret []byte) UserService {
-	return &UserService1{UserRepository: _userRepo, JWTSecret: jwtSecret}
+func NewUserService(_userRepo db.UserRepository, _refreshTokenRepo db.RefreshTokenRepository, jwtSecret []byte, accessTokenTTL, refreshTokenTTL time.Duration) UserService {
+	return &UserService1{UserRepository: _userRepo, RefreshTokenRepository: _refreshTokenRepo, JWTSecret: jwtSecret, AccessTokenTTL: accessTokenTTL, RefreshTokenTTL: refreshTokenTTL}
 }
 
 func (s *UserService1) CreateUser(email string, password string) (dto.UserResponse, error) {
@@ -143,28 +148,82 @@ func (s *UserService1) HasPermission(id int, name string) (bool, error) {
 func (s *UserService1) HasRole(id int, name string) (bool, error) {
 	return s.UserRepository.HasRole(id, name)
 }
-func (s *UserService1) LoginUser(email string, password string) (string, error) {
+func (s *UserService1) LoginUser(email string, password string) (dto.TokenResponse, error) {
 	u, err := s.UserRepository.GetUserByEmail(email)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", middleware.ErrInvalidCredentials
+		return dto.TokenResponse{}, middleware.ErrInvalidCredentials
 	}
 	if err != nil {
-		return "", err
+		return dto.TokenResponse{}, err
 	}
 	if !utils.CheckPassword(u.Password, password) {
-		return "", middleware.ErrInvalidCredentials
+		return dto.TokenResponse{}, middleware.ErrInvalidCredentials
 	}
 
 	role, err := s.UserRepository.GetUserRole(u.Id)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return "", err
+		return dto.TokenResponse{}, err
 	}
 
-	tokenString, err := utils.SignAccessToken(u.Id, role.Name, s.JWTSecret)
-	if err != nil {
-		return "", err
+	return s.issueTokens(u.Id, role.Name)
+}
+
+func (s *UserService1) RefreshToken(refreshToken string) (dto.TokenResponse, error) {
+	hash := utils.HashRefreshToken(refreshToken)
+	stored, err := s.RefreshTokenRepository.GetByHash(hash)
+	if errors.Is(err, sql.ErrNoRows) {
+		return dto.TokenResponse{}, middleware.ErrInvalidCredentials
 	}
-	return tokenString, nil
+	if err != nil {
+		return dto.TokenResponse{}, err
+	}
+	if stored.RevokedAt != nil {
+		_ = s.RefreshTokenRepository.RevokeAllForUser(stored.UserId)
+		return dto.TokenResponse{}, middleware.ErrInvalidCredentials
+	}
+	expiresAt, err := time.Parse("2006-01-02 15:04:05", stored.ExpiresAt)
+	if err != nil || time.Now().After(expiresAt) {
+		return dto.TokenResponse{}, middleware.ErrInvalidCredentials
+	}
+
+	role, err := s.UserRepository.GetUserRole(stored.UserId)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return dto.TokenResponse{}, err
+	}
+	tokens, newHash, err := s.buildTokens(stored.UserId, role.Name)
+	if err != nil {
+		return dto.TokenResponse{}, err
+	}
+	if err := s.RefreshTokenRepository.Revoke(hash, newHash); err != nil {
+		return dto.TokenResponse{}, err
+	}
+	return tokens, nil
+}
+
+func (s *UserService1) issueTokens(userID int, role string) (dto.TokenResponse, error) {
+	tokens, _, err := s.buildTokens(userID, role)
+	return tokens, err
+}
+
+func (s *UserService1) buildTokens(userID int, role string) (dto.TokenResponse, string, error) {
+	accessToken, accessExpiresAt, err := utils.SignAccessToken(userID, role, s.JWTSecret, s.AccessTokenTTL)
+	if err != nil {
+		return dto.TokenResponse{}, "", err
+	}
+	refreshToken, refreshHash, err := utils.GenerateRefreshToken()
+	if err != nil {
+		return dto.TokenResponse{}, "", err
+	}
+	refreshExpiresAt := time.Now().Add(s.RefreshTokenTTL)
+	if err := s.RefreshTokenRepository.Create(userID, refreshHash, refreshExpiresAt); err != nil {
+		return dto.TokenResponse{}, "", err
+	}
+	return dto.TokenResponse{
+		AccessToken:           accessToken,
+		AccessTokenExpiresAt:  accessExpiresAt.Format(time.RFC3339),
+		RefreshToken:          refreshToken,
+		RefreshTokenExpiresAt: refreshExpiresAt.Format(time.RFC3339),
+	}, refreshHash, nil
 }
 
 func userResponse(user models.User) dto.UserResponse {

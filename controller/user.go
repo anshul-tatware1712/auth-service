@@ -27,11 +27,20 @@ func (uc *UserController) RegisterUser(w http.ResponseWriter, r *http.Request) e
 
 func (uc *UserController) LoginUser(w http.ResponseWriter, r *http.Request) error {
 	req := middleware.ValidatedAuthRequest(r)
-	accessToken, err := uc.UserService.LoginUser(req.Email, req.Password)
+	tokens, err := uc.UserService.LoginUser(req.Email, req.Password)
 	if err != nil {
 		return err
 	}
-	return utils.WriteJsonToSuccessResponse(w, accessToken)
+	return utils.WriteJsonToSuccessResponse(w, tokens)
+}
+
+func (uc *UserController) RefreshToken(w http.ResponseWriter, r *http.Request) error {
+	request, err := validatedRequest[dto.RefreshRequest](r)
+	if err != nil {
+		return err
+	}
+	tokens, err := uc.UserService.RefreshToken(request.RefreshToken)
+	return respond(w, tokens, err)
 }
 
 func (uc *UserController) CreateUser(w http.ResponseWriter, r *http.Request) error {

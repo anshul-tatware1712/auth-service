@@ -49,6 +49,7 @@ func protectedRequest[T any](ur *UserRouter, permission string, handler middlewa
 func (ur *UserRouter) Register(r chi.Router) {
 	r.Post("/signup", ur.public(middleware.AuthRequestValidator(ur.Users.RegisterUser)))
 	r.Post("/login", ur.public(middleware.AuthRequestValidator(ur.Users.LoginUser)))
+	r.Post("/refresh-token", ur.public(middleware.RequestValidator[dto.RefreshRequest](ur.Users.RefreshToken)))
 
 	r.Get("/users", ur.protected("user:read", ur.Users.ListUsers))
 	r.Post("/users", protectedRequest[dto.CreateUserRequest](ur, "user:write", ur.Users.CreateUser))
@@ -86,4 +87,3 @@ func (ur *UserRouter) Register(r chi.Router) {
 	r.Handle("/user", proxyHandler)
 	r.Handle("/user/*", proxyHandler)
 }
-

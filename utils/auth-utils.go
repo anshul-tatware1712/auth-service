@@ -1,6 +1,9 @@
 package utils
 
 import (
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"time"
 
@@ -8,35 +11,34 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-// TODO: add refresh token issuance/rotation so access tokens can stay short-lived.
-const accessTokenLifetime = 15 * time.Minute
-
 type AccessTokenClaims struct {
 	UserID int    `json:"user"`
 	Role   string `json:"role"`
 	jwt.RegisteredClaims
 }
 
-func SignAccessToken(userID int, role string, secret []byte) (string, error) {
+func SignAccessToken(userID int, role string, secret []byte, ttl time.Duration) (string, time.Time, error) {
 	if userID <= 0 {
-		return "", errors.New("invalid user ID")
+		return "", time.Time{}, errors.New("invalid user ID")
 	}
 	if len(secret) < 32 {
-		return "", errors.New("JWT secret must be at least 32 bytes")
+		return "", time.Time{}, errors.New("JWT secret must be at least 32 bytes")
 	}
 
 	now := time.Now()
+	expiresAt := now.Add(ttl)
 	claims := AccessTokenClaims{
 		UserID: userID,
 		Role:   role,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Issuer:    "auth-service",
 			IssuedAt:  jwt.NewNumericDate(now),
-			ExpiresAt: jwt.NewNumericDate(now.Add(accessTokenLifetime)),
+			ExpiresAt: jwt.NewNumericDate(expiresAt),
 		},
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString(secret)
+	signed, err := token.SignedString(secret)
+	return signed, expiresAt, err
 }
 
 func ParseAccessToken(tokenString string, secret []byte) (*AccessTokenClaims, error) {
@@ -77,4 +79,18 @@ func HashPassword(password string) (string, error) {
 }
 func CheckPassword(hash, pass string) bool {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(pass)) == nil
+}
+
+func GenerateRefreshToken() (token string, hash string, err error) {
+	raw := make([]byte, 32)
+	if _, err := rand.Read(raw); err != nil {
+		return "", "", err
+	}
+	token = hex.EncodeToString(raw)
+	return token, HashRefreshToken(token), nil
+}
+
+func HashRefreshToken(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(sum[:])
 }

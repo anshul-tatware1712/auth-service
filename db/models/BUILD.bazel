@@ -4,6 +4,7 @@ go_library(
     name = "models",
     srcs = [
         "permission.go",
+        "refresh-token.go",
         "role-permission.go",
         "role.go",
         "user.go",

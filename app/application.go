@@ -17,8 +17,10 @@ type Application struct {
 }
 
 type Config struct {
-	Address   string
-	JWTSecret []byte
+	Address         string
+	JWTSecret       []byte
+	AccessTokenTTL  time.Duration
+	RefreshTokenTTL time.Duration
 }
 
 func NewConfig() (*Config, error) {
@@ -27,10 +29,14 @@ func NewConfig() (*Config, error) {
 		return nil, err
 	}
 	port := config.GetString("PORT")
+	accessTokenTTL := time.Duration(config.GetInt("ACCESS_TOKEN_TTL_MINUTES")) * time.Minute
+	refreshTokenTTL := time.Duration(config.GetInt("REFRESH_TOKEN_TTL_HOURS")) * time.Hour
 
 	return &Config{
-		Address:   port,
-		JWTSecret: secret,
+		Address:         port,
+		JWTSecret:       secret,
+		AccessTokenTTL:  accessTokenTTL,
+		RefreshTokenTTL: refreshTokenTTL,
 	}, nil
 }
 
@@ -45,7 +51,7 @@ func (app *Application) Run() error {
 	}
 	storage := repo.NewStorage(database)
 
-	userService := services.NewUserService(storage.UserRepository, app.Config.JWTSecret)
+	userService := services.NewUserService(storage.UserRepository, storage.RefreshTokenRepository, app.Config.JWTSecret, app.Config.AccessTokenTTL, app.Config.RefreshTokenTTL)
 	roleService := services.NewRoleService(storage.RoleRepository)
 	permissionService := services.NewPermissionService(storage.PermissionRepository)
 
@@ -54,12 +60,12 @@ func (app *Application) Run() error {
 	permissionController := controller.NewPermissionController(permissionService)
 
 	userRouter := router.NewUserRouter(router.UserRouterConfig{
-		Users:            userController,
-		Roles:            roleController,
-		Permissions:      permissionController,
+		Users:             userController,
+		Roles:             roleController,
+		Permissions:       permissionController,
 		PermissionChecker: roleService,
-		JWTSecret:        app.Config.JWTSecret,
-		ProxyBaseURL:     "http://localhost:5005",
+		JWTSecret:         app.Config.JWTSecret,
+		ProxyBaseURL:      "http://localhost:5005",
 	})
 
 	server := http.Server{
@@ -72,4 +78,3 @@ func (app *Application) Run() error {
 	fmt.Println("Starting server on", app.Config.Address)
 	return server.ListenAndServe()
 }
-

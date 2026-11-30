@@ -4,6 +4,7 @@ go_library(
     name = "repository",
     srcs = [
         "permisson.go",
+        "refresh-token.go",
         "roles.go",
         "storage.go",
         "user.go",

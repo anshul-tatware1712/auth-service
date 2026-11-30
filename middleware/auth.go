@@ -93,4 +93,3 @@ func RequireSelfOrPermission(checker PermissionChecker, permissionName, paramNam
 		return RequirePermission(checker, permissionName, next)(w, r)
 	}
 }
-
