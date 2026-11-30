@@ -2,7 +2,12 @@ load("@rules_go//go:def.bzl", "go_library")
 
 go_library(
     name = "models",
-    srcs = ["user.go"],
+    srcs = [
+        "permission.go",
+        "role-permission.go",
+        "role.go",
+        "user.go",
+    ],
     importpath = "auth-service/db/models",
     visibility = ["//visibility:public"],
 )

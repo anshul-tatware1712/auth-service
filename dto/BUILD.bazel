@@ -2,7 +2,12 @@ load("@rules_go//go:def.bzl", "go_library")
 
 go_library(
     name = "dto",
-    srcs = ["auth.go"],
+    srcs = [
+        "auth.go",
+        "permission.go",
+        "role.go",
+        "user.go",
+    ],
     importpath = "auth-service/dto",
     visibility = ["//visibility:public"],
 )

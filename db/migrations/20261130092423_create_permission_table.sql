@@ -9,10 +9,31 @@ CREATE TABLE IF NOT EXISTS permissions (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-INSERT INTO permissions (name, `desc`, resource, action) VALUES
-    ('user:read', 'Read user data', 'user', 'read'),
-    ('user:write', 'Create or update user data', 'user', 'write'),
-    ('user:delete', 'Delete user data', 'user', 'delete');
+INSERT INTO
+    permissions (
+        name,
+        `desc`,
+        resource,
+        action
+    )
+VALUES (
+        'user:read',
+        'Read user data',
+        'user',
+        'read'
+    ),
+    (
+        'user:write',
+        'Create or update user data',
+        'user',
+        'write'
+    ),
+    (
+        'user:delete',
+        'Delete user data',
+        'user',
+        'delete'
+    );
 
 -- +goose Down
 DROP TABLE IF EXISTS permissions;

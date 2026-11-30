@@ -3,6 +3,8 @@ load("@rules_go//go:def.bzl", "go_library")
 go_library(
     name = "repository",
     srcs = [
+        "permisson.go",
+        "roles.go",
         "storage.go",
         "user.go",
     ],

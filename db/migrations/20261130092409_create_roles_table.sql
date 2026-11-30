@@ -7,9 +7,16 @@ CREATE TABLE IF NOT EXISTS roles (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-INSERT INTO roles (name, `desc`) VALUES
-    ('admin', 'Full access to all resources'),
-    ('user', 'Standard user access');
+INSERT INTO
+    roles (name, `desc`)
+VALUES (
+        'admin',
+        'Full access to all resources'
+    ),
+    (
+        'user',
+        'Standard user access'
+    );
 
 -- +goose Down
 DROP TABLE IF EXISTS roles;

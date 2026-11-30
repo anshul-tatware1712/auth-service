@@ -26,8 +26,8 @@ func (s *UserService1) CreateUser(email string, password string) *models.User {
 	return u
 }
 func (s *UserService1) LoginUser(email string, password string) (string, error) {
-	u := s.UserRepository.FindByEmail(email)
-	if u == nil {
+	u, err := s.UserRepository.GetUserByEmail(email)
+	if err != nil {
 		fmt.Println("user not found")
 		return "", fmt.Errorf("User not found")
 	}
