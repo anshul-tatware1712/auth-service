@@ -2,12 +2,19 @@ load("@rules_go//go:def.bzl", "go_library")
 
 go_library(
     name = "controller",
-    srcs = ["user.go"],
+    srcs = [
+        "helpers.go",
+        "permission.go",
+        "role.go",
+        "user.go",
+    ],
     importpath = "auth-service/controller",
     visibility = ["//visibility:public"],
     deps = [
+        "//dto",
         "//middleware",
         "//services",
         "//utils",
+        "@com_github_go_chi_chi_v5//:chi",
     ],
 )
