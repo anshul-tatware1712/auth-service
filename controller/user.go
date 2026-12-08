@@ -43,6 +43,14 @@ func (uc *UserController) RefreshToken(w http.ResponseWriter, r *http.Request) e
 	return respond(w, tokens, err)
 }
 
+func (uc *UserController) LogoutUser(w http.ResponseWriter, r *http.Request) error {
+	request, err := validatedRequest[dto.RefreshRequest](r)
+	if err != nil {
+		return err
+	}
+	return respondEmpty(w, uc.UserService.LogoutUser(request.RefreshToken))
+}
+
 func (uc *UserController) CreateUser(w http.ResponseWriter, r *http.Request) error {
 	request, err := validatedRequest[dto.CreateUserRequest](r)
 	if err != nil {

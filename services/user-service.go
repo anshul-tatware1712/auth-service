@@ -18,6 +18,7 @@ type UserService interface {
 	LoginUser(email, password string) (dto.TokenResponse, error)
 	LoginWithGoogle(email, name string) (dto.TokenResponse, error)
 	RefreshToken(refreshToken string) (dto.TokenResponse, error)
+	LogoutUser(refreshToken string) error
 	CreateUserRecord(request dto.CreateUserRequest) (dto.UserResponse, error)
 	GetUserByID(id int) (dto.UserResponse, error)
 	GetUserByName(name string) (dto.UserResponse, error)
@@ -254,6 +255,10 @@ func (s *UserService1) RefreshToken(refreshToken string) (dto.TokenResponse, err
 		return dto.TokenResponse{}, err
 	}
 	return tokens, nil
+}
+
+func (s *UserService1) LogoutUser(refreshToken string) error {
+	return s.RefreshTokenRepository.Revoke(utils.HashRefreshToken(refreshToken), "")
 }
 
 func (s *UserService1) issueTokens(userID int, role string) (dto.TokenResponse, error) {
